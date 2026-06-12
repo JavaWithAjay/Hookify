@@ -1,0 +1,461 @@
+<!-- ==========================================================
+     HOOKIFY AI MAIN PAGE
+     ----------------------------------------------------------
+     Purpose:
+     Main frontend page for video generation, user support,
+     feedback collection, and product updates.
+     ========================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hookify AI MVP</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+     
+             <!-- VIDEO GENERATION SECTION Start -->
+            
+
+        <h1>Hookify AI MVP</h1>
+
+        <p class="subtitle">
+            Generate viral short-video ideas instantly
+        </p>
+
+        <input
+            type="text"
+            id="topic"
+            placeholder="Enter topic..."
+        >
+
+        <button onclick="generateVideo()">
+            Generate
+        </button>
+
+        <div id="loading" class="loading">
+            Generating...
+        </div>
+
+        <div id="result" class="result-box"></div>
+
+        <!-- START SCRIPT ACTIONS -->
+
+<div id="scriptActions" style="display:none; margin-top:10px;">
+
+    <button onclick="copyScript()">
+        Copy Script
+    </button>
+
+    <button onclick="downloadScriptTxt()">
+        Download TXT
+    </button>
+
+    <button onclick="downloadScriptDocx()">
+    Download DOCX
+</button>
+
+</div>
+
+<!-- END SCRIPT ACTIONS -->
+
+         <!-- VIDEO GENERATION SECTION end -->
+
+
+        <!-- 💰 SUPPORT HOOKIFY AI Section start-->
+        <div style="margin-top:20px; padding:15px; border:1px solid #ddd; border-radius:12px;">
+
+            <h3>☕ Support Hookify AI</h3>
+
+            <p>🇮🇳 India Support (Pay what you want)</p>
+
+            <form action="/create-payment" method="get">
+                <input
+                    type="number"
+                    name="amount"
+                    placeholder="Enter amount (₹10+)"
+                    min="10"
+                    style="padding:8px; width:150px;"
+                >
+                <button type="submit">Support</button>
+            </form>
+
+            <br>
+
+            <p>🌍 Global Support</p>
+
+            <a href="https://hookifyai.gumroad.com/l/support-hookify-ai" target="_blank">
+                <button>Support from $2+</button>
+            </a>
+
+            <p style="font-size:12px; margin-top:10px;">
+                ❤️ If you love this tool, you can support more — it helps us build better AI features.
+            </p>
+
+        </div>
+        <!-- 💰 SUPPORT HOOKIFY AI Section end-->
+
+       
+             <!-- FEEDBACK SECTION Start -->
+            
+
+        <h3>Feedback</h3>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Your Name (Optional)"
+            style="width:100%;margin-top:10px;"
+        >
+
+        <textarea
+            id="feedback"
+            placeholder="Tell us what feature you want..."
+            rows="4"
+            maxlength="500"
+            style="width:100%;margin-top:10px;"
+        ></textarea>
+
+        <button onclick="submitFeedback()">
+            Send Feedback
+        </button>
+
+        <div id="feedbackStatus"></div>
+
+        <!-- START TOAST MESSAGE -->
+
+<div
+    id="toast"
+    style="
+        display:none;
+        opacity:0;
+        transition: opacity 0.6s ease;
+        position:fixed;
+        top:20px;
+        right:20px;
+        background:#22c55e;
+        color:white;
+        padding:12px 18px;
+        border-radius:10px;
+        box-shadow:0 4px 12px rgba(0,0,0,0.2);
+        font-weight:bold;
+        z-index:9999;
+    "
+>
+    ✅ Script copied
+</div>
+
+<!-- END TOAST MESSAGE -->
+
+        <hr style="margin-top:30px;">
+
+        <!-- FEEDBACK SECTION end -->
+
+        
+             <!-- PRODUCT UPDATES SECTION start -->
+             
+
+        <h3>🚀 Latest Updates</h3>
+
+        <ul style="text-align:left;">
+            <li>✅ Feedback System Added</li>
+            <li>✅ Optional Name Support</li>
+            <li>✅ Anonymous Feedback Support</li>
+        </ul>
+
+        <h3>🔄 Coming Soon</h3>
+
+        <ul style="text-align:left;">
+            <li>Telegram Community</li>
+            <li>Donation Support</li>
+            <li>Daily Usage Limits</li>
+            <li>User Accounts</li>
+            <li>AI Voice Generation</li>
+            <li>AI Video Generation</li>
+        </ul>
+
+    </div>
+
+    <!-- PRODUCT UPDATES SECTION end -->
+
+    <!-- ==========================================================
+         FRONTEND JAVASCRIPT LOGIC
+         ========================================================== -->
+
+    <script>
+
+        
+        //  VIDEO GENERATION FUNCTION start
+        
+        async function generateVideo() {
+
+            const topic = document.getElementById("topic").value;
+
+            const resultBox = document.getElementById("result");
+
+            const loading = document.getElementById("loading");
+
+            if (!topic.trim()) {
+
+                alert("Please enter a topic");
+
+                return;
+            }
+
+            loading.style.display = "block";
+
+            resultBox.innerHTML = "";
+
+            const response = await fetch("/generate", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+    topic: topic,
+    payment_id: localStorage.getItem("payment_id") || ""
+})
+            });
+
+            const data = await response.json();
+
+            loading.style.display = "none";
+
+            if (data.status === "success") {
+
+                resultBox.innerHTML = `
+                
+                    <h2>Generated Result</h2>
+
+                    <p><strong>Topic:</strong> ${data.result.topic}</p>
+
+                    <h3>Script</h3>
+
+                    <p id="generatedScript">${data.result.script}</p>
+
+                    <p><strong>Voice:</strong> ${data.result.voice}</p>
+
+                    <p><strong>Video:</strong> ${data.result.video}</p>
+                `;
+
+                document.getElementById("scriptActions").style.display = "block";
+            }
+
+            else {
+
+                resultBox.innerHTML = `
+                    <p>${data.message}</p>
+                `;
+            }
+        }
+
+        //  VIDEO GENERATION FUNCTION end
+
+       
+        // FEEDBACK SUBMISSION FUNCTION start
+       
+
+        async function submitFeedback() {
+
+            const feedback = document
+                .getElementById("feedback")
+                .value;
+
+            const name = document
+                .getElementById("name")
+                .value;
+
+            const status = document
+                .getElementById("feedbackStatus");
+
+            if (!feedback.trim()) {
+
+                status.innerHTML =
+                    "Please enter feedback";
+
+                return;
+            }
+
+            const response = await fetch(
+                "/feedback",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name: name,
+                        message: feedback
+                    })
+                }
+            );
+
+            const data =
+                await response.json();
+
+            status.innerHTML =
+                "✅ Thank you for your feedback. We read every suggestion and use it to improve Hookify.";
+
+            document.getElementById("feedback").value = "";
+            document.getElementById("name").value = "";
+        }
+
+        // FEEDBACK SUBMISSION FUNCTION end
+
+        /* START COPY SCRIPT FEATURE */
+
+function copyScript() {
+
+    const scriptElement =
+        document.getElementById("generatedScript");
+
+    if (!scriptElement) {
+        return;
+    }
+
+    navigator.clipboard.writeText(
+        scriptElement.innerText
+    );
+
+    const status = document.getElementById("feedbackStatus");
+
+const toast =
+    document.getElementById("toast");
+    console.log("Toast Found:", toast);
+
+    toast.style.display = "block";
+
+requestAnimationFrame(() => {
+
+    toast.style.opacity = "1";
+
+});
+
+setTimeout(() => {
+
+    toast.style.opacity = "0";
+
+    setTimeout(() => {
+
+        toast.style.display = "none";
+
+    }, 300);
+
+}, 3000);
+
+setTimeout(() => {
+    status.innerHTML = "";
+}, 2000);
+}
+
+/* END COPY SCRIPT FEATURE */
+
+/* START DOWNLOAD TXT FEATURE */
+
+function downloadScriptTxt() {
+
+    const scriptElement =
+        document.getElementById("generatedScript");
+
+    if (!scriptElement) {
+        return;
+    }
+
+    const text =
+        scriptElement.innerText;
+
+    const blob =
+        new Blob(
+            [text],
+            { type: "text/plain" }
+        );
+
+    const link =
+        document.createElement("a");
+
+    link.href =
+        URL.createObjectURL(blob);
+
+    link.download =
+        "hookify-script.txt";
+
+    link.click();
+}
+
+/* END DOWNLOAD TXT FEATURE */
+
+/* START DOWNLOAD DOCX FEATURE */
+
+async function downloadScriptDocx() {
+
+    const scriptElement =
+        document.getElementById("generatedScript");
+
+    if (!scriptElement) {
+        return;
+    }
+
+    const response =
+        await fetch(
+            "/download-docx",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body: JSON.stringify({
+                    script:
+                        scriptElement.innerText
+                })
+            }
+        );
+
+    const blob =
+        await response.blob();
+
+    const url =
+        window.URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "hookify-script.docx";
+
+    link.click();
+}
+
+/* END DOWNLOAD DOCX FEATURE */
+
+    </script>
+
+</body>
+
+</html>
+
+<!-- ==========================================================
+     END OF HOOKIFY AI MAIN PAGE
+     ========================================================== -->

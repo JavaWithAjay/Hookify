@@ -1,0 +1,94 @@
+<!-- ==========================================================
+     HOOKIFY AI PAYMENT PAGE
+     ----------------------------------------------------------
+     Purpose:
+     Display Razorpay payment page, process payment,
+     verify transaction, and activate premium access.
+     ========================================================== -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment - Hookify AI</title>
+</head>
+
+<body>
+
+    <!-- ==========================================================
+         PAYMENT INFORMATION SECTION
+         ========================================================== -->
+
+    <h2>Complete Payment</h2>
+
+    <p>Order ID: {{ order_id }}</p>
+    <p>Amount: ₹{{ amount }}</p>
+
+    <button id="pay-button">Pay Now</button>
+
+    <!-- ==========================================================
+         RAZORPAY CHECKOUT INTEGRATION
+         ========================================================== -->
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+
+        // ==========================================================
+        // PAYMENT PROCESSING & VERIFICATION LOGIC
+        // ==========================================================
+
+        var options = {
+            "key": "rzp_live_SvxhvVFBftgK3u",
+            "order_id": "{{ order_id }}",
+            "name": "Hookify AI",
+
+            "handler": async function (response) {
+
+                const verify = await fetch("/verify-payment", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                });
+
+                const result = await verify.json();
+
+                if (result.status === "success") {
+
+    localStorage.setItem(
+        "payment_id",
+        response.razorpay_payment_id
+    );
+
+    alert("Payment Verified & Premium Activated 🚀");
+
+    window.location.href = "/";
+}
+                 else {
+                    alert("Payment verification failed!");
+                }
+            }
+        };
+
+        var rzp = new Razorpay(options);
+
+        document.getElementById('pay-button').onclick = function(e){
+            rzp.open();
+            e.preventDefault();
+        }
+
+    </script>
+
+</body>
+</html>
+
+<!-- ==========================================================
+     END OF HOOKIFY AI PAYMENT PAGE
+     ----------------------------------------------------------
+     Payment page configuration completed successfully.
+     ========================================================== -->
